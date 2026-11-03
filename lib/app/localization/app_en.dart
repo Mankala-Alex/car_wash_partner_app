@@ -5,8 +5,8 @@ const Map<String, String> enUS = {
   "arabic": "Arabic",
   "continue": "Continue",
   "partner_login": "Partner Login",
-  "userid": "UserId",
-  "enter_your_user_id": "Enter your user id",
+  "userid": "Username or Mobile Number",
+  "enter_your_user_id": "Enter your username or mobile number",
   "password": "Password",
   "enter_your_password": "Enter your password",
   "login": "Login",
@@ -44,7 +44,7 @@ const Map<String, String> enUS = {
   "waiting_for_approval": "Waiting for Approval",
   "registration_pending_message":
       "Your registration has been submitted successfully.\n\nOur team will review your details. You will receive an email when your account is approved.",
-  "user_id_is_required": "User ID is required",
+  "user_id_is_required": "Username or mobile number is required",
   "password_is_required": "Password is required",
   "invalid_credentials": "Invalid credentials",
   "home": "Home",
@@ -126,6 +126,12 @@ const Map<String, String> enUS = {
   "please_enter_a_valid_code": "Please enter a valid code",
   "invalid_qr_code": "Invalid QR Code",
   "invalid_coupon": "Invalid coupon",
+  "coupon_already_used": "This coupon has already been redeemed",
+  "coupon_expired": "This coupon has expired",
+  "coupon_not_active": "This coupon is not active",
+  "coupon_service_not_eligible": "This coupon cannot be used for this service",
+  "booking_not_completed":
+      "The booking must be completed before this coupon can be redeemed",
   "failed_to_load_details": "Failed to load details",
   "validation_failed": "Validation failed",
   "service_confirmation": "Service Confirmation",
@@ -148,6 +154,11 @@ const Map<String, String> enUS = {
   "invalid_payment_data": "Invalid payment data",
   "failed_to_redeem_coupon": "Failed to redeem coupon",
   "payment_completed": "Payment completed",
+  "transaction_success": "The transaction has been processed successfully",
+  "ticket_no": "Ticket #@ticket",
+  "cash_collected": "Cash Collected",
+  "total_amount": "Total",
+  "pending": "PENDING",
   "something_went_wrong": "Something went wrong",
   "select_services": "Select Services",
   "wash_packages": "Wash Packages",
@@ -167,4 +178,52 @@ const Map<String, String> enUS = {
   "reload": "Reload",
   "go_settings": "Go to Settings",
   "internet_not_available": "Internet not available",
+
+  //forgot password
+  "forgot_password": "Forgot Password?",
+  "forgot_password_subtitle":
+      "Enter the mobile number registered with your partner account and we will send you a verification code by SMS.",
+  "mobile_number": "Mobile Number",
+  "enter_your_mobile_number": "Enter your mobile number",
+  "mobile_number_is_required": "Mobile number is required",
+  "enter_valid_mobile_number": "Enter a valid mobile number, e.g. 0501234567",
+  "send_otp": "Send OTP",
+  "account_verification": "Account Verification",
+  "otp_sent_to": "We sent a verification code to",
+  "otp_valid_for": "Code valid for",
+  "otp_expired_request_new": "The code has expired, please request a new one",
+  "resend_in": "Resend in",
+  "resend_otp": "Resend OTP",
+  "verify_otp": "Verify",
+  "otp_is_required": "Please enter the verification code",
+  "invalid_otp": "Invalid verification code",
+  "reset_password": "Reset Password",
+  "set_new_password_subtitle":
+      "Choose a new password for your partner account. You will use it the next time you sign in.",
+  "enter_new_password": "Enter new password",
+  "password_policy_hint":
+      "At least 6 characters, including letters and numbers",
+  "passwords_do_not_match": "Passwords do not match",
+  "all_fields_are_required": "All fields are required",
+
+  // ---------- Delete account ----------
+  "delete_account": "Delete Account",
+  "permanently_delete_account": "Permanently Delete Account",
+  "delete_account_confirm_question":
+      "Are you sure you want to delete your account?",
+  "delete_account_cannot_be_undone": "This action cannot be undone.",
+  "delete_account_type_delete": "Type DELETE to confirm.",
+  "delete_account_confirm_mismatch": "Please type DELETE exactly to confirm.",
+  "account_deleted_successfully": "Account Deleted Successfully",
+  "active_job_exists": "Active Job Exists",
+  "unable_to_delete_account": "Unable to Delete Account",
+  "delete_account_data_note":
+      "Your partner information will be deleted or anonymised. The following will be removed:",
+  "delete_account_item_account":
+      "Your company details, login, phone number and email",
+  "delete_account_item_services": "The services you offer to customers",
+  "delete_account_item_technicians":
+      "Your technicians are deactivated and can no longer receive jobs",
+  "delete_account_item_history_kept":
+      "Completed jobs, payouts and coupons are kept for accounting, without your company details",
 };

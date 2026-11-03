@@ -1,1 +1,10 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+
+// Team NK9CX8A6XS has no registered iOS device, so `xcodebuild archive` cannot obtain an
+// iOS App Development provisioning profile ("Your team has no devices...").
+// Archive unsigned here and let the export step (xcodebuild -exportArchive, which Flutter runs
+// with -allowProvisioningUpdates) create/apply the iOS App Store profile and sign the IPA.
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGNING_REQUIRED = NO
+

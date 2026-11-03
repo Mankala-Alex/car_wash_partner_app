@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:car_wash_partner/app/config/constants.dart';
 import 'package:car_wash_partner/app/controllers/profile/personal_details_controller.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 
@@ -38,58 +37,44 @@ class PersonalDetailsView extends GetView<PersonalDetailsController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ================= IMAGE =================
-                ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(22),
-                    topRight: Radius.circular(22),
-                  ),
-                  child: controller.bannerImage.value.isEmpty
-                      ? Container(
-                          height: 200,
-                          color: Colors.grey.shade300,
-                        )
-                      : Image.network(
-                          "${Constants.imageBaseUrl}${controller.bannerImage.value}",
-                          height: 200,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                ),
-
-                const SizedBox(height: 20),
-
+                const SizedBox(height: 24),
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        controller.companyName.value,
+                        controller.companyName.value.isEmpty
+                            ? "—"
+                            : controller.companyName.value,
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade100,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          controller.status.value,
-                          style: const TextStyle(
-                            color: Colors.green,
-                            fontWeight: FontWeight.w600,
+                      if (controller.status.value.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade100,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            controller.status.value,
+                            style: const TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: 24),
                       _infoRow("owner_name".tr, controller.ownerName.value),
                       _infoRow("partner_code".tr, controller.partnerCode.value),
+                      _infoRow("cr_number".tr, controller.crNumber.value),
+                      _infoRow("phone_number".tr, controller.phoneNumber.value),
+                      _infoRow("email".tr, controller.email.value),
                       _infoRow("city".tr, controller.city.value),
                       _infoRow("district".tr, controller.district.value),
                       _infoRow("country".tr, controller.country.value),
@@ -122,7 +107,7 @@ class PersonalDetailsView extends GetView<PersonalDetailsController> {
           ),
           Expanded(
             child: Text(
-              value,
+              value.isEmpty ? "—" : value,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 15,

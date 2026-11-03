@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:car_wash_partner/app/helpers/coupon_error_helper.dart';
 import 'package:car_wash_partner/app/repositories/scanning_qr_code/scanning_repository.dart';
 import 'package:car_wash_partner/app/routes/app_routes.dart';
 import 'package:car_wash_partner/app/helpers/flutter_toast.dart';
@@ -19,6 +20,11 @@ class PaymentScreenController extends GetxController {
   late String vehicleName;
   late String vehicleNumber;
 
+  // Extra fields forwarded to the confirmation screen.
+  String bookingCode = "";
+  String customerName = "";
+  int discountPercent = 0;
+
   @override
   void onInit() {
     super.onInit();
@@ -35,9 +41,21 @@ class PaymentScreenController extends GetxController {
     vehicleName = args['vehicle_name'] ?? "N/A";
     vehicleNumber = args['vehicle_number'] ?? "N/A";
 
+    // Carried through from the scanned coupon so the confirmation screen can
+    // show real data instead of placeholders.
+    bookingCode = (args['booking_code'] ?? '').toString();
+    customerName = (args['customer_name'] ?? '').toString();
+    discountPercent = _toInt(args['discount_percent']);
+
     if (couponCode.isEmpty || partnerId.isEmpty) {
       errorToast("invalid_payment_data".tr);
     }
+  }
+
+  int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is num) return value.toInt().clamp(0, 100);
+    return (int.tryParse(value.toString()) ?? 0).clamp(0, 100);
   }
 
   // 🔥 REDEEM HAPPENS HERE
@@ -60,7 +78,7 @@ class PaymentScreenController extends GetxController {
 
       successToast("payment_completed".tr);
 
-      final history = resp.data["data"]["service_history"];
+      final history = resp.data["data"]?["service_history"];
 
       // 🔥 Refresh the dashboard history immediately after redemption
       try {
@@ -74,16 +92,25 @@ class PaymentScreenController extends GetxController {
         Routes.confirmationScreen,
         arguments: {
           "service": service,
+          "service_name": history?["service_name"] ?? service.serviceName,
           "original_amount": originalAmount,
           "final_amount": finalAmount,
+          "discount_percent": discountPercent,
           "coupon_code": couponCode,
-          "customer_name": history["customer_name"] ?? "N/A",
-          "vehicle_info":
-              history["vehicle_info"] ?? history["vehicle_number"] ?? "N/A",
+          "booking_code": bookingCode,
+          "customer_name": history?["customer_name"] ?? customerName,
+          "vehicle_info": history?["vehicle_info"] ??
+              history?["vehicle_number"] ??
+              vehicleName,
+          "vehicle_number": vehicleNumber,
+          "payment_status": history?["payment_status"] ?? "PAID",
+          "redeemed_at": history?["created_at"],
         },
       );
     } catch (e) {
-      errorToast("something_went_wrong".tr);
+      // Surface the real reason (already redeemed, expired, ...) instead of a
+      // generic failure message.
+      errorToast(couponErrorMessage(e, fallbackKey: "failed_to_redeem_coupon"));
     } finally {
       isLoading.value = false;
     }

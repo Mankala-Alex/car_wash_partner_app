@@ -2,6 +2,16 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Development (iOS Simulator)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            // 10.0.2.2 is Android-emulator-only; iOS reaches the host on 127.0.0.1
+            "args": [
+                "--dart-define-from-file=env/development.ios.json"
+            ]
+        },
+        {
             "name": "Development",
             "request": "launch",
             "type": "dart",

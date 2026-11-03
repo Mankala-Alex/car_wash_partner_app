@@ -1,7 +1,11 @@
 import 'package:get/get.dart';
+import 'package:car_wash_partner/app/helpers/partner_profile_prefs.dart';
+import 'package:car_wash_partner/app/helpers/secure_store.dart';
 import 'package:car_wash_partner/app/helpers/shared_preferences.dart';
 import 'package:car_wash_partner/app/models/dashboard/partner_service_history_model.dart';
+import 'package:car_wash_partner/app/models/profile/partner_profile_model.dart';
 import 'package:car_wash_partner/app/repositories/auth/auth_repository.dart';
+import 'package:car_wash_partner/app/repositories/profile/profile_repostory.dart';
 import 'package:car_wash_partner/app/repositories/scanning_qr_code/scanning_repository.dart';
 import 'package:car_wash_partner/app/routes/app_routes.dart';
 
@@ -10,6 +14,7 @@ class DashboardController extends GetxController {
 
   final ScanningRepository repository = ScanningRepository();
   final AuthRepository _authRepo = AuthRepository();
+  final ProfileRepository _profileRepository = ProfileRepository();
   var historyList = <PartnerServiceHistoryModel>[].obs;
   var filteredHistoryList = <PartnerServiceHistoryModel>[].obs;
   var isHistoryLoading = false.obs;
@@ -46,7 +51,9 @@ class DashboardController extends GetxController {
   var partnerCode = "".obs;
   //var status = "".obs;
   var ownerName = "".obs;
-  var bannerImage = "".obs;
+  var partnerStatus = "".obs;
+  var city = "".obs;
+  var country = "".obs;
 
   @override
   void onInit() {
@@ -56,27 +63,52 @@ class DashboardController extends GetxController {
   }
 
   Future<void> loadPartnerProfile() async {
-    companyName.value =
-        await SharedPrefsHelper.getString("partnerCompanyName") ?? "";
+    // 1️⃣ Cached values first (instant render / offline).
+    _applyPartnerProfile(await PartnerProfilePrefs.load());
 
-    partnerCode.value = await SharedPrefsHelper.getString("partnerCode") ?? "";
+    // 2️⃣ Fresh data from `GET /partners/me`.
+    try {
+      final json = await _profileRepository.getPartnerProfile();
 
-    bannerImage.value = await SharedPrefsHelper.getString("partnerImage") ?? "";
-    ownerName.value =
-        await SharedPrefsHelper.getString("partnerOwnerName") ?? "";
-    //status.value = "Community Partner"; // or use backend status
+      if (json != null) {
+        final profile = PartnerProfileModel.fromJson(json);
+
+        _applyPartnerProfile(profile);
+        await PartnerProfilePrefs.save(profile);
+      }
+    } catch (_) {
+      // Keep the cached values when the call fails.
+    }
   }
 
-  Future<void> fetchPartnerHistory({int? month, int? year}) async {
+  void _applyPartnerProfile(PartnerProfileModel profile) {
+    companyName.value = profile.companyName;
+    partnerCode.value = profile.partnerCode;
+    ownerName.value = profile.ownerName;
+    partnerStatus.value = profile.statusLabel;
+    city.value = profile.city;
+    country.value = profile.country;
+  }
+
+  Future<void> fetchPartnerHistory({
+    int? month,
+    int? year,
+    bool silent = false,
+  }) async {
     final isFilter = month != null && year != null;
-    try {
+
+    // 🔄 On pull-to-refresh the RefreshIndicator already shows the loader,
+    // so we keep the current content visible (no skeleton / spinner swap).
+    if (!silent) {
       if (isFilter) {
         isFilterLoading.value = true;
       } else {
         isHistoryLoading.value = true;
       }
+    }
 
-      final partnerId = await SharedPrefsHelper.getString("partnerId") ?? "";
+    try {
+      final partnerId = await SharedPrefsHelper.getString("partnerId");
       if (partnerId.isEmpty) return;
 
       final resp = await repository.getPartnerHistory(
@@ -99,12 +131,25 @@ class DashboardController extends GetxController {
     } catch (e) {
       print("❌ History fetch error: $e");
     } finally {
-      if (isFilter) {
-        isFilterLoading.value = false;
-      } else {
-        isHistoryLoading.value = false;
+      if (!silent) {
+        if (isFilter) {
+          isFilterLoading.value = false;
+        } else {
+          isHistoryLoading.value = false;
+        }
       }
     }
+  }
+
+  // 🔄 Pull-to-refresh — reloads the history (and the previous service card)
+  // for the currently selected month / year filter. The returned future
+  // completes when the request is done so RefreshIndicator hides its loader.
+  Future<void> refreshHistory() async {
+    await fetchPartnerHistory(
+      month: selectedMonth.value == 0 ? null : selectedMonth.value,
+      year: selectedMonth.value == 0 ? null : selectedYear.value,
+      silent: true,
+    );
   }
 
   // 🔥 Called when month / year filter changes
@@ -143,6 +188,14 @@ class DashboardController extends GetxController {
       print("Logout API error: $e");
     } finally {
       // 2️⃣ Clear local data ALWAYS
+      // The JWT lives in secure storage (not SharedPreferences), so it has to
+      // be removed explicitly — otherwise the splash screen would auto-login.
+      try {
+        await FlutterSecureStore().deleteAllData();
+      } catch (e) {
+        print("Secure storage wipe error: $e");
+      }
+
       await SharedPrefsHelper.clearAll();
 
       // 3️⃣ Reset GetX state

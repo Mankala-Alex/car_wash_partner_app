@@ -138,11 +138,14 @@ class CustDetailsView extends GetView<CustDetailsController> {
                               const Icon(Icons.phone,
                                   size: 16, color: Colors.brown),
                               const SizedBox(width: 6),
-                              Text(
-                                controller.customerPhone,
-                                style: const TextStyle(
-                                  color: Colors.brown,
-                                  fontSize: 14,
+                              Expanded(
+                                child: Text(
+                                  controller.customerPhone,
+                                  softWrap: true,
+                                  style: const TextStyle(
+                                    color: Colors.brown,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ],
@@ -153,11 +156,14 @@ class CustDetailsView extends GetView<CustDetailsController> {
                               const Icon(Icons.email,
                                   size: 16, color: Colors.brown),
                               const SizedBox(width: 6),
-                              Text(
-                                controller.customerEmail,
-                                style: const TextStyle(
-                                  color: Colors.brown,
-                                  fontSize: 14,
+                              Expanded(
+                                child: Text(
+                                  controller.customerEmail,
+                                  softWrap: true,
+                                  style: const TextStyle(
+                                    color: Colors.brown,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ],
@@ -199,7 +205,9 @@ class CustDetailsView extends GetView<CustDetailsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _label("vehicle".tr.toUpperCase()),
+
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
@@ -207,15 +215,22 @@ class CustDetailsView extends GetView<CustDetailsController> {
                             color: const Color(0xFFF7E9D7),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.directions_car,
-                              color: Colors.brown),
+                          child: const Icon(
+                            Icons.directions_car,
+                            color: Colors.brown,
+                          ),
                         ),
                         const SizedBox(width: 12),
-                        Text(
-                          controller.vehicleName,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+
+                        // Allow long vehicle names to wrap onto multiple lines
+                        Expanded(
+                          child: Text(
+                            controller.vehicleName,
+                            softWrap: true,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -224,23 +239,33 @@ class CustDetailsView extends GetView<CustDetailsController> {
 
                     // License plate
                     _label("license_plate".tr.toUpperCase()),
+
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF3E8),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.confirmation_number,
-                              color: Colors.orange),
+                          const Icon(
+                            Icons.confirmation_number,
+                            color: Colors.orange,
+                          ),
                           const SizedBox(width: 12),
-                          Text(
-                            controller.licensePlate,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.orange,
+
+                          // Allow long license plates to wrap onto multiple lines
+                          Expanded(
+                            child: Text(
+                              controller.licensePlate,
+                              softWrap: true,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.orange,
+                              ),
                             ),
                           ),
                         ],
@@ -263,6 +288,12 @@ class CustDetailsView extends GetView<CustDetailsController> {
                     Routes.selectService,
                     arguments: {
                       "coupon_code": controller.couponCode,
+                      "discount_percent": controller.discountPercent,
+                      "booking_code": controller.bookingCode,
+                      "customer_name": controller.customerName,
+                      "customer_phone": controller.customerPhone,
+                      "vehicle_name": controller.vehicleName,
+                      "vehicle_number": controller.licensePlate,
                     },
                   );
                 },

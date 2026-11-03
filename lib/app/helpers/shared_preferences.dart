@@ -10,6 +10,10 @@ class SharedPrefsHelper {
 
   // API and app-specific keys (commented out until needed)
   static const String accessToken = "accessToken";
+
+  /// Set by the forgot-password flow so the login form can prefill the
+  /// username after a successful password reset.
+  static const String forgotPasswordUsername = "forgot_password_username";
   // static const String refreshToken = "refreshToken";
   // static const String isLanguageSet = "isLanguageSet";
   // static const String accountId = "accountId";

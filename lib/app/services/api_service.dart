@@ -65,6 +65,17 @@ class ApiService {
   //   _navigateToLogin = callback;
   // }
 
+  /// Endpoints that must never trigger a logout when they fail with
+  /// 400/401 (wrong credentials etc.). Matching is done on a normalized
+  /// path because [EndPoints] values may or may not start with a '/'.
+  static bool _isPublicAuthEndpoint(String path) {
+    final normalized = path.toLowerCase().trim();
+    return normalized.contains('partners/auth/login') ||
+        normalized.contains('auth/login') ||
+        normalized.contains('partners/register') ||
+        normalized.contains('forgot-password');
+  }
+
   static void _addInterceptors() {
     if (!interceptorsAdded) {
       dio.interceptors.add(
@@ -188,23 +199,27 @@ class ApiService {
               // );
 
               consolePrint("Resonse NULL : ${error.message}");
-              return;
+              // Always forward the error, otherwise the caller's future never
+              // completes and loading indicators spin forever.
+              return handler.next(error);
             }
             if (error.response?.statusCode == 500) {
               errorToast("somthing_wrng_try_again".tr);
-              return;
+              return handler.next(error);
             }
             if (error.response?.statusCode == 401) {
               final requestPath = error.requestOptions.path;
 
-              // ❌ Don't logout for login API failure
-              if (requestPath.contains('/partners/auth/login')) {
+              // ❌ Don't logout for login/register API failure.
+              // The server returns 401/400 for wrong credentials and the
+              // caller must be able to show that message.
+              if (_isPublicAuthEndpoint(requestPath)) {
                 return handler.next(error);
               }
 
               // ✅ Logout only for protected APIs
-              logout();
-              return;
+              await logout();
+              return handler.next(error);
             }
             // if (error.response?.statusCode == 401) {
             //   // Token Invalid - Just Logout
@@ -394,13 +409,16 @@ class ApiService {
 
   static Future<dynamic> delete(
     String endpoint, {
+    Map<String, dynamic>? data,
     Map<String, String>? headers,
     bool requireAuthToken = true,
+    bool throwOnError = false,
   }) async {
     _addInterceptors();
     try {
       final response = await dio.delete(
         endpoint,
+        data: data,
         options: Options(
           headers: await _mergeHeaders(
             headers,
@@ -411,7 +429,9 @@ class ApiService {
 
       return response;
     } catch (error) {
-      // fnHandleControllerException(error, stackTrace, "ApiService", "post");
+      // Existing callers rely on `null`; the account-deletion flow needs the
+      // real DioException so it can show the message sent by the server (409).
+      if (throwOnError) rethrow;
       return null; // or rethrow the error based on your need
     }
   }

@@ -14,108 +14,129 @@ class Page2View extends GetView<DashboardController> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ---------------- HEADER ----------------
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Text(
-                "service_history".tr,
-                style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // ---------------- MONTH / YEAR FILTER ----------------
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: CustomDropdown(
-                      label: "month".tr,
-                      items: _monthFilterItems(),
-                      selectedKey: controller.selectedMonth.value.toString(),
-                      onChanged: (key) {
-                        if (key == null || key.isEmpty) return;
-                        controller.applyMonthYearFilter(
-                          int.parse(key),
-                          controller.selectedYear.value,
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CustomDropdown(
-                      label: "year".tr,
-                      items: _yearFilterItems(),
-                      selectedKey: controller.selectedYear.value.toString(),
-                      onChanged: (key) {
-                        if (key == null || key.isEmpty) return;
-                        controller.applyMonthYearFilter(
-                          controller.selectedMonth.value,
-                          int.parse(key),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // ---------------- RECENT ACTIVITY TITLE ----------------
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                "recent_activity".tr,
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
+            // ---------------- SCROLLABLE CONTENT ----------------
             Expanded(
-              child: Obx(() {
-                // 🔄 Loading state
-                if (controller.isHistoryLoading.value ||
-                    controller.isFilterLoading.value) {
-                  return _skeletonList();
-                }
-
-                // ❌ No data after search
-                if (controller.filteredHistoryList.isEmpty) {
-                  return Center(
-                    child: Text(
-                      "no_history_found".tr,
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+              child: RefreshIndicator(
+                onRefresh: controller.refreshHistory,
+                color: AppColors.secondaryLight,
+                backgroundColor: Colors.white,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    // ---------------- HEADER ----------------
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 10),
+                      child: Text(
+                        "service_history".tr,
+                        style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black),
+                      ),
                     ),
-                  );
-                }
 
-                // ✅ Show filtered list
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: controller.filteredHistoryList.length,
-                  itemBuilder: (context, index) {
-                    return _historyCard(controller.filteredHistoryList[index]);
-                  },
-                );
-              }),
+                    const SizedBox(height: 10),
+
+                    // ---------------- MONTH / YEAR FILTER ----------------
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: CustomDropdown(
+                              label: "month".tr,
+                              items: _monthFilterItems(),
+                              selectedKey:
+                                  controller.selectedMonth.value.toString(),
+                              onChanged: (key) {
+                                if (key == null || key.isEmpty) return;
+                                controller.applyMonthYearFilter(
+                                  int.parse(key),
+                                  controller.selectedYear.value,
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: CustomDropdown(
+                              label: "year".tr,
+                              items: _yearFilterItems(),
+                              selectedKey:
+                                  controller.selectedYear.value.toString(),
+                              onChanged: (key) {
+                                if (key == null || key.isEmpty) return;
+                                controller.applyMonthYearFilter(
+                                  controller.selectedMonth.value,
+                                  int.parse(key),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    // ---------------- RECENT ACTIVITY TITLE ----------------
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        "recent_activity".tr,
+                        style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Obx(() {
+                      // 🔄 Loading state
+                      if (controller.isHistoryLoading.value ||
+                          controller.isFilterLoading.value) {
+                        return _skeletonList();
+                      }
+
+                      // ❌ No data after search
+                      if (controller.filteredHistoryList.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 60),
+                          child: Center(
+                            child: Text(
+                              "no_history_found".tr,
+                              style: const TextStyle(
+                                  fontSize: 14, color: Colors.grey),
+                            ),
+                          ),
+                        );
+                      }
+
+                      // ✅ Show filtered list
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          children: [
+                            for (final item in controller.filteredHistoryList)
+                              _historyCard(item),
+                          ],
+                        ),
+                      );
+                    }),
+
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
             ),
 
-            const SizedBox(height: 10),
-
+            // ------- TOTAL ADMIN PAYABLE (pinned to bottom) -------
             Obx(() {
               if (controller.filteredHistoryList.isEmpty) {
                 return const SizedBox();
@@ -338,10 +359,13 @@ class Page2View extends GetView<DashboardController> {
 
   Widget _skeletonList() {
     return _SkeletonPulse(
-      child: ListView.builder(
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: 4,
-        itemBuilder: (context, index) => _skeletonCard(),
+        child: Column(
+          children: [
+            for (int i = 0; i < 4; i++) _skeletonCard(),
+          ],
+        ),
       ),
     );
   }

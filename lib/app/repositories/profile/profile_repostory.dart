@@ -3,6 +3,23 @@ import '../../services/api_service.dart';
 import '../../services/endpoints.dart';
 
 class ProfileRepository {
+  /// `GET /partners/me` — the authenticated partner's own profile.
+  Future<Map<String, dynamic>?> getPartnerProfile() async {
+    final dynamic response = await ApiService.get(
+      EndPoints.apiGetPartnerProfile,
+      requireAuthToken: true,
+    );
+
+    final data = response?.data;
+
+    if (data is! Map) return null;
+
+    // The endpoint exposes the profile under both `partner` and `data`.
+    final partner = data['partner'] ?? data['data'];
+
+    return partner is Map<String, dynamic> ? partner : null;
+  }
+
   //otp up
   Future<Response> getPartnerServices(String partnerId) async {
     return await ApiService.get(

@@ -6,6 +6,11 @@ abstract class Routes {
   static const singup = '/signup';
   static const registrationPending = '/registration_pending';
 
+  //forgot password
+  static const forgotPassword = '/forgot_password_view';
+  static const forgotPasswordOtp = '/forgot_password_otp_view';
+  static const resetPassword = '/reset_password_view';
+
   //dashboard
   static const dashboard = '/dashboard_view';
   static const scanQr = '/scan_qr_view';
@@ -18,4 +23,5 @@ abstract class Routes {
   static const changePassword = '/change_password_view';
   static const personalDetails = '/personal_details_view';
   static const langchange = '/language_change_view';
+  static const deleteAccount = '/delete_account_view';
 }

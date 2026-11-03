@@ -56,13 +56,25 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
 
               const SizedBox(height: 10),
 
-              const Text(
-                "The transaction has been processed\nsuccessfully for ticket #992-A.",
+              Text(
+                "transaction_success".tr,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.black54,
                   fontSize: 15,
                   height: 1.4,
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              Text(
+                "ticket_no".trParams({"ticket": controller.ticketNumber}),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.black87,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
 
@@ -82,7 +94,9 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
               _infoCard(
                 title: "vehicle_info".tr,
                 name: controller.vehicleInfo,
-                subtitle: "Silver • XYZ-8821",
+                subtitle: controller.vehicleNumber.isEmpty
+                    ? null
+                    : controller.vehicleNumber,
                 icon: Icons.directions_car,
                 iconColor: Colors.orange,
               ),
@@ -101,14 +115,16 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
                 height: 55,
                 child: ElevatedButton(
                   onPressed: () {
-                    Get.toNamed(Routes.dashboard);
+                    // Clear the finished scan flow so its controllers cannot be
+                    // reused by the next scanned coupon.
+                    Get.offAllNamed(Routes.dashboard);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.secondaryLight,
                   ),
-                  child: const Text(
-                    "Cash Collected",
-                    style: TextStyle(
+                  child: Text(
+                    "cash_collected".tr,
+                    style: const TextStyle(
                       fontSize: 17,
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -233,9 +249,9 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "paid".tr,
-                  style: const TextStyle(
-                    color: Colors.green,
+                  controller.isPaid ? "paid".tr : "pending".tr,
+                  style: TextStyle(
+                    color: controller.isPaid ? Colors.green : Colors.orange,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -246,22 +262,62 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
 
           const SizedBox(height: 18),
 
-          _summaryRow("Deluxe Wash Package", "\$20.00"),
-          const SizedBox(height: 12),
-          _summaryRow("Interior Vacuum", "\$5.00"),
+          // ---------------- SERVICE + DISCOUNT + TOTAL ----------------
+          _summaryRow(
+            controller.serviceName,
+            controller.money(controller.originalAmount),
+          ),
+
+          if (controller.hasDiscount) ...[
+            const SizedBox(height: 12),
+            _summaryRow(
+              controller.discountPercent > 0
+                  ? "${'discount_applied'.tr} (${controller.discountPercent}%)"
+                  : "discount_applied".tr,
+              "-${controller.money(controller.discountAmount)}",
+              color: Colors.green,
+            ),
+          ],
+
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+
+          // ---------------- TOTAL ----------------
+          _summaryRow(
+            "total_amount".tr,
+            controller.money(controller.finalAmount),
+            bold: true,
+          ),
         ],
       ),
     );
   }
 
-  Widget _summaryRow(String label, String price) {
+  Widget _summaryRow(
+    String label,
+    String price, {
+    Color? color,
+    bool bold = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: const TextStyle(fontSize: 15, color: Colors.black87)),
-        Text(price,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 15, color: color ?? Colors.black87),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          price,
+          style: TextStyle(
+            fontSize: bold ? 16 : 15,
+            color: color ?? Colors.black,
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
