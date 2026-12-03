@@ -50,6 +50,8 @@ String couponErrorMessage(
       return "invalid_coupon".tr;
     case 'SERVICE_NOT_ELIGIBLE':
       return "coupon_service_not_eligible".tr;
+    case 'PARTNER_SERVICE_UNAVAILABLE':
+      return "partner_service_not_available".tr;
     case 'BOOKING_NOT_COMPLETED':
       return "booking_not_completed".tr;
     case 'MISSING_PARAMS':

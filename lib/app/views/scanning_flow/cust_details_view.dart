@@ -52,8 +52,11 @@ class CustDetailsView extends GetView<CustDetailsController> {
                     const CircleAvatar(
                       radius: 22,
                       backgroundColor: Colors.white,
-                      child: Icon(Icons.check_circle,
-                          color: Colors.green, size: 28),
+                      child: Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -78,12 +81,94 @@ class CustDetailsView extends GetView<CustDetailsController> {
                           ),
                         ],
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
 
               const SizedBox(height: 25),
+
+              // ================= USABLE FOR (COUPON SERVICES) ===================
+              // Which services this coupon can be applied to. Hidden when the
+              // admin left "Partner eligible services" empty (= any service).
+              if (controller.partnerEligibleServices.isNotEmpty) ...[
+                Text(
+                  "coupon_usable_for".tr,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        children: List.generate(
+                          controller.partnerEligibleServices.length,
+                          (index) {
+                            final item =
+                                controller.partnerEligibleServices[index];
+                            final isArabic = Get.locale?.languageCode == 'ar';
+                            final name =
+                                (isArabic
+                                        ? item['service_name_ar']
+                                        : item['service_name'])
+                                    ?.toString();
+                            return Container(
+                              margin: const EdgeInsets.only(
+                                right: 8,
+                                bottom: 8,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF3E8),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFFF5D9B3),
+                                ),
+                              ),
+                              child: Text(
+                                (name == null || name.isEmpty) ? "N/A" : name,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "coupon_usable_for_hint".tr,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 25),
+              ],
 
               // ================= CUSTOMER DETAILS ===================
               Text(
@@ -130,13 +215,18 @@ class CustDetailsView extends GetView<CustDetailsController> {
                           Text(
                             controller.customerName,
                             style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w700),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              const Icon(Icons.phone,
-                                  size: 16, color: Colors.brown),
+                              const Icon(
+                                Icons.phone,
+                                size: 16,
+                                color: Colors.brown,
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -153,8 +243,11 @@ class CustDetailsView extends GetView<CustDetailsController> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(Icons.email,
-                                  size: 16, color: Colors.brown),
+                              const Icon(
+                                Icons.email,
+                                size: 16,
+                                color: Colors.brown,
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -294,6 +387,9 @@ class CustDetailsView extends GetView<CustDetailsController> {
                       "customer_phone": controller.customerPhone,
                       "vehicle_name": controller.vehicleName,
                       "vehicle_number": controller.licensePlate,
+                      // Which services the coupon may be used for.
+                      "partner_eligible_services":
+                          controller.partnerEligibleServices,
                     },
                   );
                 },
@@ -312,6 +408,36 @@ class CustDetailsView extends GetView<CustDetailsController> {
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // ================= CANCEL ===================
+              // Abandons the scan and returns to the partner home screen.
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => Get.offAllNamed(Routes.dashboard),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black87,
+                    side: const BorderSide(
+                      color: AppColors.secondaryLight,
+                      width: 1.5,
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    "cancel".tr,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

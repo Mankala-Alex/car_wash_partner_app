@@ -8,6 +8,8 @@ class EndPoints {
   static const apigetPartnerServices = "/partners";
   static const apigetPartnerServiceHistory = "/partners";
   static const apiGetPartnerProfile = '/partners/me';
+  // Admin-maintained catalog the partner picks its offerings from.
+  static const apiGetServices = 'services';
   static const apiPostChangePassword = 'partners/change-password';
 
   //forgot password
@@ -21,6 +23,19 @@ class EndPoints {
       'partners/forgot-password/reset-password';
 
   static const apiPostLogout = 'partners/logout';
+
+  //technicians (partner adds his own technicians; the admin must approve them)
+  static const apiGetMyTechnicians = 'partner/technicians';
+  static const apiPostTechnician = 'partner/technicians';
+  static const apiPutTechnician = 'partner/technicians';
+  static const apiDeleteTechnician = 'partner/technicians';
+  static const apiGetAssignableServiceAreas = 'partner/service-areas';
+
+  //one technician's full details (profile + counters + the jobs he did)
+  // -> partner/technicians/:id/summary
+  // -> partner/technicians/:id/bookings?status=&page=&limit=
+  // -> partner/technicians/:id/bookings/:bookingId
+  static const apiGetTechnicianActivity = 'partner/technicians';
 
   //account deletion (App Store / Play Store requirement)
   static const apiDeleteMyPartnerAccount = 'partners/me';

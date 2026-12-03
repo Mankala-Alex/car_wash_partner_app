@@ -28,6 +28,15 @@ class ProfileRepository {
     );
   }
 
+  /// The admin-maintained service catalog ("Services & Pricing" in the portal).
+  /// A partner may only offer a service from this list — no free typing.
+  Future<Response> getCatalogServices() async {
+    return await ApiService.get(
+      EndPoints.apiGetServices,
+      requireAuthToken: true,
+    );
+  }
+
   Future<Response> addPartnerService(
     String partnerId,
     Map<String, dynamic> body,
@@ -51,10 +60,7 @@ class ProfileRepository {
     );
   }
 
-  Future<Response> deleteService(
-    String partnerId,
-    String serviceId,
-  ) async {
+  Future<Response> deleteService(String partnerId, String serviceId) async {
     return await ApiService.delete(
       "/partners/$partnerId/services/$serviceId",
       requireAuthToken: true,

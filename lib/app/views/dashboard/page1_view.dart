@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/dashboard/dashboard_controller.dart';
+import '../../custome_widgets/riyal_amount.dart';
 import '../../theme/app_theme.dart';
 
 class Page1View extends GetView<DashboardController> {
@@ -176,9 +177,9 @@ class Page1View extends GetView<DashboardController> {
                                 ),
                               ),
                             ),
-                            Text(
-                              "₹${item.finalAmount.toStringAsFixed(2)}",
-                              style: const TextStyle(
+                            RiyalAmount(
+                              item.finalAmount.toStringAsFixed(2),
+                              textStyle: const TextStyle(
                                 color: Colors.orange,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -203,9 +204,10 @@ class Page1View extends GetView<DashboardController> {
 
                         const SizedBox(height: 6),
 
-                        Text(
-                          "${"admin_payable".tr}: ₹${item.adminPayable.toStringAsFixed(2)}",
-                          style: const TextStyle(
+                        RiyalLabeledAmount(
+                          "admin_payable".tr,
+                          item.adminPayable.toStringAsFixed(2),
+                          textStyle: const TextStyle(
                             color: Colors.green,
                             fontWeight: FontWeight.w600,
                           ),

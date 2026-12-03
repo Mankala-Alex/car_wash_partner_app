@@ -19,6 +19,10 @@ class CustDetailsController extends GetxController {
   String couponStatus = "";
   String bookingCode = "";
 
+  /// "Partner eligible services": the services this coupon may be applied to.
+  /// Empty = any service the partner offers.
+  List<Map<String, dynamic>> partnerEligibleServices = [];
+
   @override
   void onInit() {
     super.onInit();
@@ -40,6 +44,14 @@ class CustDetailsController extends GetxController {
     discountPercent = _toInt(coupon['discount_percent']);
     couponStatus = (coupon['status'] ?? '').toString();
     bookingCode = (coupon['booking_code'] ?? '').toString();
+
+    final usable = data!['partner_eligible_services'];
+    if (usable is List) {
+      partnerEligibleServices = usable
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
 
     // CUSTOMER
     final customer = data!['customer'] as Map<String, dynamic>? ?? const {};

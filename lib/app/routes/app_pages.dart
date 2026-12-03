@@ -1,10 +1,12 @@
 import 'package:car_wash_partner/app/bindings/auth/registration_pending_binding.dart';
 import 'package:car_wash_partner/app/bindings/auth/signup_binding.dart';
+import 'package:car_wash_partner/app/bindings/location/location_picker_binding.dart';
 import 'package:car_wash_partner/app/bindings/auth/forgot_password_binding.dart';
 import 'package:car_wash_partner/app/bindings/auth/forgot_password_otp_binding.dart';
 import 'package:car_wash_partner/app/bindings/auth/reset_password_binding.dart';
 import 'package:car_wash_partner/app/views/auth/registration_pending_view.dart';
 import 'package:car_wash_partner/app/views/auth/signup_view.dart';
+import 'package:car_wash_partner/app/views/location/location_picker_view.dart';
 import 'package:car_wash_partner/app/views/auth/forgot_password_view.dart';
 import 'package:car_wash_partner/app/views/auth/forgot_password_otp_view.dart';
 import 'package:car_wash_partner/app/views/auth/reset_password_view.dart';
@@ -16,6 +18,14 @@ import 'package:car_wash_partner/app/bindings/profile/change_password_binding.da
 import 'package:car_wash_partner/app/bindings/profile/delete_account_binding.dart';
 import 'package:car_wash_partner/app/bindings/profile/lang_change_binding.dart';
 import 'package:car_wash_partner/app/bindings/profile/personal_details_binding.dart';
+import 'package:car_wash_partner/app/bindings/technicians/add_technician_binding.dart';
+import 'package:car_wash_partner/app/bindings/technicians/technician_details_binding.dart';
+import 'package:car_wash_partner/app/bindings/technicians/technician_job_details_binding.dart';
+import 'package:car_wash_partner/app/bindings/technicians/technician_list_binding.dart';
+import 'package:car_wash_partner/app/views/profile/technicians_view.dart';
+import 'package:car_wash_partner/app/views/profile/add_technician_view.dart';
+import 'package:car_wash_partner/app/views/profile/technician_details_view.dart';
+import 'package:car_wash_partner/app/views/profile/technician_job_view.dart';
 import 'package:car_wash_partner/app/bindings/scaning_flow/confirmation_screen_controller.dart';
 import 'package:car_wash_partner/app/bindings/scaning_flow/cust_details_bindings.dart';
 import 'package:car_wash_partner/app/bindings/scaning_flow/payment_screen_bindings.dart';
@@ -71,6 +81,11 @@ class AppPages {
       name: Routes.registrationPending,
       page: () => const RegistrationPendingView(),
       binding: RegistrationPendingBinding(),
+    ),
+    GetPage(
+      name: Routes.pickLocation,
+      page: () => const LocationPickerView(),
+      binding: LocationPickerBinding(),
     ),
 
     //forgot password
@@ -150,6 +165,26 @@ class AppPages {
       name: Routes.langchange,
       page: () => const LangChangeView(),
       binding: LangChangeBinding(),
+    ),
+    GetPage(
+      name: Routes.myTechnicians,
+      page: () => const TechniciansView(),
+      binding: TechnicianListBinding(),
+    ),
+    GetPage(
+      name: Routes.addTechnician,
+      page: () => const AddTechnicianView(),
+      binding: AddTechnicianBinding(),
+    ),
+    GetPage(
+      name: Routes.technicianDetails,
+      page: () => const TechnicianDetailsView(),
+      binding: TechnicianDetailsBinding(),
+    ),
+    GetPage(
+      name: Routes.technicianJobDetails,
+      page: () => const TechnicianJobDetailsView(),
+      binding: TechnicianJobDetailsBinding(),
     ),
   ];
 }

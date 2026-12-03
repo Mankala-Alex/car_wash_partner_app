@@ -2,6 +2,7 @@ import 'package:car_wash_partner/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/scanning_flow/confirmation_screen_controller.dart';
+import 'package:car_wash_partner/app/custome_widgets/riyal_amount.dart';
 import 'package:car_wash_partner/app/routes/app_routes.dart';
 
 class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
@@ -310,9 +311,9 @@ class ConfirmationScreenView extends GetView<ConfirmationScreenController> {
           ),
         ),
         const SizedBox(width: 12),
-        Text(
+        RiyalAmount(
           price,
-          style: TextStyle(
+          textStyle: TextStyle(
             fontSize: bold ? 16 : 15,
             color: color ?? Colors.black,
             fontWeight: bold ? FontWeight.w800 : FontWeight.w700,

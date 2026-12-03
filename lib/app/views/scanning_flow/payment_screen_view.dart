@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/scanning_flow/payment_screen_controller.dart';
+import 'package:car_wash_partner/app/custome_widgets/riyal_amount.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart' hide AppColors;
 
 class PaymentScreenView extends GetView<PaymentScreenController> {
@@ -132,13 +133,9 @@ class PaymentScreenView extends GetView<PaymentScreenController> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
-                            '\$',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Color(0xff1E88E5),
-                              fontWeight: FontWeight.w600,
-                            ),
+                          const SaudiRiyalSymbol(
+                            size: 24,
+                            color: Color(0xff1E88E5),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -164,9 +161,9 @@ class PaymentScreenView extends GetView<PaymentScreenController> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              "\$${controller.originalAmount.toStringAsFixed(2)}",
-                              style: const TextStyle(
+                            RiyalAmount(
+                              controller.originalAmount.toStringAsFixed(2),
+                              textStyle: const TextStyle(
                                 decoration: TextDecoration.lineThrough,
                                 color: Colors.grey,
                                 fontSize: 12,
@@ -212,9 +209,9 @@ class PaymentScreenView extends GetView<PaymentScreenController> {
                             ),
                           ),
                         ),
-                        Text(
-                          "\$${controller.originalAmount.toStringAsFixed(2)}",
-                          style: const TextStyle(
+                        RiyalAmount(
+                          controller.originalAmount.toStringAsFixed(2),
+                          textStyle: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),

@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:car_wash_partner/app/helpers/flutter_toast.dart';
+import 'package:car_wash_partner/app/helpers/loading_time.dart';
 import 'package:car_wash_partner/app/models/profile/all_services_model.dart';
 import 'package:car_wash_partner/app/repositories/profile/profile_repostory.dart';
 import '../../helpers/shared_preferences.dart';
@@ -35,12 +37,15 @@ class AllServicesController extends GetxController {
       await repository.deleteService(partnerId, serviceId);
       services.removeWhere((e) => e.id == serviceId); // optimistic update
     } catch (_) {
-      Get.snackbar("Error", "Failed to delete service");
+      errorToast("Failed to delete service");
     }
   }
 
   Future<void> fetchServices() async {
     if (partnerId.isEmpty) return;
+
+    // Keep the full-screen loader up for at least 2 s.
+    final stopwatch = Stopwatch()..start();
 
     try {
       isLoading.value = true;
@@ -50,6 +55,7 @@ class AllServicesController extends GetxController {
 
       services.value = list.map((e) => AllServicesModel.fromJson(e)).toList();
     } finally {
+      await awaitMinimumLoaderTime(stopwatch);
       isLoading.value = false;
     }
   }
@@ -72,7 +78,7 @@ class AllServicesController extends GetxController {
         services[index] = updated; // 🔥 update list item
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to update service");
+      errorToast("Failed to update service");
     }
   }
 }

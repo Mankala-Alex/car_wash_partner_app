@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/profile/change_password_controller.dart';
+import 'package:car_wash_partner/app/custome_widgets/washgate_loader.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 
 class ChangePasswordView extends GetView<ChangePasswordController> {
@@ -64,30 +65,24 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
                   child: ElevatedButton(
                     onPressed: controller.isLoading.value
                         ? null
-                        : controller.changePassword,
+                        : () => showWashGateLoader(
+                              controller.changePassword,
+                              isLoading: controller.isLoading,
+                            ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondaryLight,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: controller.isLoading.value
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            "update_password".tr,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
+                    child: Text(
+                      "update_password".tr,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 );
               }),

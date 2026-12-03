@@ -65,7 +65,8 @@ class ConfirmationScreenController extends GetxController {
 
   bool get isPaid => paymentStatus.toUpperCase() != "PENDING";
 
-  String money(double value) => "\$${value.toStringAsFixed(2)}";
+  /// Amount only, e.g. `25.00` — the Riyal symbol is added by the view.
+  String money(double value) => value.toStringAsFixed(2);
 
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;

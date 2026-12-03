@@ -2,8 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>We need your location to register your car wash location.</string>
+        <key>NSLocationWhenInUseUsageDescription</key>
+        <string>We need your location to show car wash jobs near you and to confirm you are at the customer's location.</string>
+        <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+        <string>We need your location so customers can track the technician's arrival and so jobs near you can be shown while the app is in use.</string>
+        <key>NSMicrophoneUsageDescription</key>
+        <string>We need microphone access when you record a short video while scanning a customer's QR code.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

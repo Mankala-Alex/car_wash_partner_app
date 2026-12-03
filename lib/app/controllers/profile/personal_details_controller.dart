@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:car_wash_partner/app/helpers/loading_time.dart';
 import 'package:car_wash_partner/app/helpers/partner_profile_prefs.dart';
 import 'package:car_wash_partner/app/models/profile/partner_profile_model.dart';
 import 'package:car_wash_partner/app/repositories/profile/profile_repostory.dart';
@@ -32,6 +33,7 @@ class PersonalDetailsController extends GetxController {
     _apply(await PartnerProfilePrefs.load());
 
     // 2️⃣ Then refresh from `GET /partners/me`.
+    final stopwatch = Stopwatch()..start();
     try {
       isLoading.value = true;
 
@@ -46,6 +48,8 @@ class PersonalDetailsController extends GetxController {
     } catch (_) {
       // Offline / server error: the cached values stay on screen.
     } finally {
+      // Keep the full-screen loader up for at least 2 s.
+      await awaitMinimumLoaderTime(stopwatch);
       isLoading.value = false;
     }
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/dashboard/dashboard_controller.dart';
 import 'package:car_wash_partner/app/custome_widgets/custome_dropdown.dart';
+import 'package:car_wash_partner/app/custome_widgets/riyal_amount.dart';
 import 'package:car_wash_partner/app/models/dashboard/partner_service_history_model.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 
@@ -164,9 +165,9 @@ class Page2View extends GetView<DashboardController> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Text(
-                            "₹${controller.totalAdminPayable.toStringAsFixed(2)}",
-                            style: const TextStyle(
+                          RiyalAmount(
+                            controller.totalAdminPayable.toStringAsFixed(2),
+                            textStyle: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Colors.green,
@@ -185,9 +186,9 @@ class Page2View extends GetView<DashboardController> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Text(
-                            "₹${controller.totalAdminPaid.toStringAsFixed(2)}",
-                            style: const TextStyle(
+                          RiyalAmount(
+                            controller.totalAdminPaid.toStringAsFixed(2),
+                            textStyle: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Colors.green,
@@ -286,9 +287,9 @@ class Page2View extends GetView<DashboardController> {
                             color: Colors.orange.shade100,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(
-                            "₹${item.finalAmount.toStringAsFixed(2)}",
-                            style: const TextStyle(
+                          child: RiyalAmount(
+                            item.finalAmount.toStringAsFixed(2),
+                            textStyle: const TextStyle(
                                 color: Colors.orange,
                                 fontWeight: FontWeight.bold),
                           ),
@@ -310,9 +311,10 @@ class Page2View extends GetView<DashboardController> {
 
                     const SizedBox(height: 6),
 
-                    Text(
-                      "${"admin_payable".tr}: ₹${item.adminPayable.toStringAsFixed(2)}",
-                      style: const TextStyle(
+                    RiyalLabeledAmount(
+                      "admin_payable".tr,
+                      item.adminPayable.toStringAsFixed(2),
+                      textStyle: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Colors.green),

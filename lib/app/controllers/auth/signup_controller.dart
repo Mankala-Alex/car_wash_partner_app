@@ -1,10 +1,12 @@
+import 'package:car_wash_partner/app/helpers/flutter_toast.dart';
+import 'package:car_wash_partner/app/helpers/loading_time.dart';
+import 'package:car_wash_partner/app/models/location/map_location.dart';
 import 'package:car_wash_partner/app/repositories/auth/auth_repository.dart';
 import 'package:car_wash_partner/app/routes/app_routes.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:geolocator/geolocator.dart';
 
 class SignupController extends GetxController {
   final AuthRepository repository = AuthRepository();
@@ -15,17 +17,8 @@ class SignupController extends GetxController {
 
   final companyNameController = TextEditingController();
   final ownerNameController = TextEditingController();
-  final crNumberController = TextEditingController();
 
   final phoneNumberController = TextEditingController();
-  final emailController = TextEditingController();
-
-  // Address fields (kept for API compatibility)
-  final streetNameController = TextEditingController();
-  final districtController = TextEditingController();
-  final cityController = TextEditingController();
-  final countryController = TextEditingController();
-  final zipController = TextEditingController();
 
   final usernameController = TextEditingController();
   final passwordController = TextEditingController();
@@ -46,6 +39,9 @@ class SignupController extends GetxController {
   // Location selection state
   final isLocationSelected = false.obs;
 
+  /// Address of the location picked on the map (empty until one is chosen).
+  final selectedAddress = ''.obs;
+
   // =========================================================
   // REGISTER PARTNER
   // =========================================================
@@ -56,23 +52,17 @@ class SignupController extends GetxController {
     }
 
     isLoading.value = true;
+    final stopwatch = Stopwatch()..start();
 
     try {
       final requestBody = {
         "company_name": companyNameController.text.trim(),
         "owner_name": ownerNameController.text.trim(),
-        "cr_number": crNumberController.text.trim(),
         "phone_number": phoneNumberController.text.trim(),
-        "email": emailController.text.trim(),
         "username": usernameController.text.trim(),
         "password": passwordController.text,
-        "street_name": streetNameController.text.trim(),
-        "district": districtController.text.trim(),
-        "city": cityController.text.trim(),
-        "country": countryController.text.trim(),
-        "zip": zipController.text.trim(),
 
-        // Current location
+        // Current location (picked on the map)
         "latitude": _parseDouble(latitudeController.text),
         "longitude": _parseDouble(longitudeController.text),
       };
@@ -102,7 +92,8 @@ class SignupController extends GetxController {
         // Save FCM token for the pending partner (non-blocking for navigation)
         try {
           debugPrint(
-              'Attempting to obtain FCM token for partnerId: $partnerId');
+            'Attempting to obtain FCM token for partnerId: $partnerId',
+          );
           final fcmToken = await FirebaseMessaging.instance.getToken();
           debugPrint('Obtained FCM token: $fcmToken');
 
@@ -113,20 +104,27 @@ class SignupController extends GetxController {
             );
 
             debugPrint(
-                'savePendingPartnerFcmToken response status: ${resp.statusCode}');
+              'savePendingPartnerFcmToken response status: ${resp.statusCode}',
+            );
             debugPrint(
-                'savePendingPartnerFcmToken response data: ${resp.data}');
+              'savePendingPartnerFcmToken response data: ${resp.data}',
+            );
             debugPrint('Pending partner FCM token saved');
           } else {
             debugPrint(
-                'No FCM token available or missing partnerId; skipping save.');
+              'No FCM token available or missing partnerId; skipping save.',
+            );
           }
         } catch (e, st) {
           debugPrint('FCM token save error: $e');
           debugPrint('$st');
         }
 
-// Navigate to pending screen
+        // Navigate to pending screen — keep the loader up for at least 2 s so
+        // the registration screen (dimmed) stays visible instead of a blank
+        // white screen.
+        await awaitMinimumLoaderTime(stopwatch);
+
         Get.toNamed(
           Routes.registrationPending,
           arguments: {
@@ -136,12 +134,10 @@ class SignupController extends GetxController {
           },
         );
       } else {
-        Get.snackbar(
-          "Registration Failed",
+        errorToast(
           response.data?["message"] ??
               response.data?["error"] ??
               "Registration failed",
-          snackPosition: SnackPosition.BOTTOM,
         );
       }
     } on DioException catch (e) {
@@ -152,21 +148,15 @@ class SignupController extends GetxController {
       debugPrint("Request Data: ${e.requestOptions.data}");
       debugPrint("=========================================");
 
-      Get.snackbar(
-        "Registration Failed",
+      errorToast(
         e.response?.data?["message"]?.toString() ??
             e.response?.data?["error"]?.toString() ??
             "Registration failed",
-        snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
       debugPrint("Unexpected registration error: $e");
 
-      Get.snackbar(
-        "Registration Failed",
-        "Unable to complete registration.",
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      errorToast("Unable to complete registration.");
     } finally {
       isLoading.value = false;
     }
@@ -187,18 +177,8 @@ class SignupController extends GetxController {
       return false;
     }
 
-    if (crNumberController.text.trim().isEmpty) {
-      _showError("Please enter CR number");
-      return false;
-    }
-
     if (phoneNumberController.text.trim().isEmpty) {
       _showError("Please enter phone number");
-      return false;
-    }
-
-    if (emailController.text.trim().isEmpty) {
-      _showError("Please enter email");
       return false;
     }
 
@@ -225,7 +205,7 @@ class SignupController extends GetxController {
     // Location must be selected
     if (latitudeController.text.trim().isEmpty ||
         longitudeController.text.trim().isEmpty) {
-      _showError("Please select your current location");
+      _showError("please_add_location".tr);
       return false;
     }
 
@@ -243,92 +223,36 @@ class SignupController extends GetxController {
   }
 
   // =========================================================
-  // GET CURRENT LOCATION
+  // ADD LOCATION (map picker)
   // =========================================================
 
-  Future<void> getCurrentLocation() async {
-    try {
-      isLoading.value = true;
+  /// Opens the full-screen map so the partner can pick *any* location
+  /// (search by address, tap on the map or jump to the current position).
+  Future<void> pickLocationOnMap() async {
+    // NOTE: the generic parameter has to stay `dynamic` — GetX builds a
+    // `GetPageRoute<dynamic>` and `toNamed<MapLocation>` would throw a cast
+    // error (`GetPageRoute<dynamic>` is not a `Route<MapLocation?>`).
+    final result = await Get.toNamed<dynamic>(
+      Routes.pickLocation,
+      arguments: {
+        'latitude': _parseDouble(latitudeController.text),
+        'longitude': _parseDouble(longitudeController.text),
+      },
+    );
 
-      // Check if location service is enabled
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (result is! MapLocation) return;
 
-      if (!serviceEnabled) {
-        Get.snackbar(
-          "Location Required",
-          "Please enable location services.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
+    applyPickedLocation(result);
+  }
 
-      // Check permission
-      LocationPermission permission = await Geolocator.checkPermission();
+  /// Stores the location returned by the map picker.
+  void applyPickedLocation(MapLocation location) {
+    latitudeController.text = location.latitude.toString();
+    longitudeController.text = location.longitude.toString();
+    selectedAddress.value = location.address;
+    isLocationSelected.value = true;
 
-      // Request permission
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-
-      // Still denied
-      if (permission == LocationPermission.denied) {
-        Get.snackbar(
-          "Permission Denied",
-          "Location permission is required.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-
-      // Permanently denied
-      if (permission == LocationPermission.deniedForever) {
-        Get.snackbar(
-          "Permission Required",
-          "Please enable location permission from Settings.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-
-      // Get current position
-      final Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
-
-      // Save coordinates
-      latitudeController.text = position.latitude.toString();
-
-      longitudeController.text = position.longitude.toString();
-
-      // Mark location as selected for GetX UI updates
-      isLocationSelected.value = true;
-
-      debugPrint(
-        "Current Latitude: ${position.latitude}",
-      );
-
-      debugPrint(
-        "Current Longitude: ${position.longitude}",
-      );
-
-      Get.snackbar(
-        "Location Selected",
-        "Current location fetched successfully.",
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } catch (e) {
-      debugPrint("Location error: $e");
-
-      Get.snackbar(
-        "Location Error",
-        "Unable to get your current location.",
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    successToast('location_added_successfully'.tr);
   }
 
   // =========================================================
@@ -348,11 +272,7 @@ class SignupController extends GetxController {
   // =========================================================
 
   void _showError(String message) {
-    Get.snackbar(
-      "Required",
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    errorToast(message);
   }
 
   // =========================================================
@@ -363,10 +283,8 @@ class SignupController extends GetxController {
   void onClose() {
     companyNameController.dispose();
     ownerNameController.dispose();
-    crNumberController.dispose();
 
     phoneNumberController.dispose();
-    emailController.dispose();
 
     usernameController.dispose();
     passwordController.dispose();
@@ -374,12 +292,6 @@ class SignupController extends GetxController {
 
     latitudeController.dispose();
     longitudeController.dispose();
-
-    streetNameController.dispose();
-    districtController.dispose();
-    cityController.dispose();
-    countryController.dispose();
-    zipController.dispose();
 
     super.onClose();
   }

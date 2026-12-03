@@ -36,16 +36,43 @@ import '../helpers/secure_store.dart';
 import '../helpers/shared_preferences.dart';
 import '../routes/app_routes.dart';
 
+/// Drives the splash screen.
+///
+/// There is deliberately **no fixed delay** here: the splash stays visible for
+/// exactly as long as `assets/animations/washgate-splash.json` takes to play
+/// (it is a Lottie file, so its duration lives inside the JSON and is read by
+/// the view once the composition is loaded). The view calls
+/// [onSplashAnimationComplete] on the last frame — only then do we navigate.
 class SplashScreenController extends GetxController {
+  /// Route resolved from the stored session. Started in [onInit] so the
+  /// token/language lookups overlap with the animation instead of delaying it.
+  Future<void>? _resolveTask;
+  String? _resolvedRoute;
+
+  /// Guards against double navigation (animation completion + error fallback).
+  bool _hasNavigated = false;
+
   @override
   void onInit() {
     super.onInit();
-    startTimer();
+    _resolveTask = _resolveNextRoute();
   }
 
-  Future<void> startTimer() async {
-    await Future.delayed(const Duration(seconds: 2));
+  /// Called by the view once the splash animation has finished playing.
+  Future<void> onSplashAnimationComplete() async {
+    if (_hasNavigated) return;
+    _hasNavigated = true;
 
+    await _resolveTask;
+
+    Get.offNamed(_resolvedRoute ?? Routes.login);
+  }
+
+  /// Fallback used when the animation cannot be loaded or played, so a broken
+  /// asset never leaves the app stuck on the splash screen.
+  Future<void> onSplashAnimationFailed() => onSplashAnimationComplete();
+
+  Future<void> _resolveNextRoute() async {
     // 🔐 Keep the partner signed in across app restarts: the JWT is kept in
     // secure storage by LoginController, so if it is still there we can go
     // straight to the dashboard instead of asking for credentials again.
@@ -60,15 +87,21 @@ class SplashScreenController extends GetxController {
     }
 
     if (accessToken != null && accessToken.trim().isNotEmpty) {
-      Get.offNamed(Routes.dashboard);
+      _resolvedRoute = Routes.dashboard;
       return;
     }
 
     // Not logged in: only ask for the language once, afterwards go to login.
-    final languageCode = await SharedPrefsHelper.getString(
-      SharedPrefsHelper.languageCode,
-    );
+    String languageCode = '';
+    try {
+      languageCode = await SharedPrefsHelper.getString(
+        SharedPrefsHelper.languageCode,
+      );
+    } catch (e) {
+      debugPrint('Splash: reading language code failed: $e');
+    }
 
-    Get.offNamed(languageCode.isEmpty ? Routes.langeSelection : Routes.login);
+    _resolvedRoute =
+        languageCode.isEmpty ? Routes.langeSelection : Routes.login;
   }
 }

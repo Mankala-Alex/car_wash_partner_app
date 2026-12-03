@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/profile/all_services_controller.dart';
+import 'package:car_wash_partner/app/custome_widgets/riyal_amount.dart';
+import 'package:car_wash_partner/app/custome_widgets/washgate_loader.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 import 'package:car_wash_partner/app/views/profile/add_service_view.dart';
 
@@ -18,7 +20,7 @@ class AllServicesView extends GetView<AllServicesController> {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const WashGateFullScreenLoader();
         }
 
         if (controller.services.isEmpty) {
@@ -123,9 +125,9 @@ class AllServicesView extends GetView<AllServicesController> {
                     ),
                   ],
                   const SizedBox(height: 10),
-                  Text(
-                    "₹ ${service.price}",
-                    style: const TextStyle(
+                  RiyalAmount(
+                    "${service.price}",
+                    textStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: AppColors.successLight,

@@ -11,6 +11,7 @@ import '../helpers/helper_check_internet.dart';
 import '../custome_widgets/logout.dart';
 import '../helpers/secure_store.dart';
 import '../helpers/shared_preferences.dart';
+import 'account_deactivation_service.dart';
 
 class ApiService {
   static bool isRefreshing = false;
@@ -207,6 +208,33 @@ class ApiService {
               errorToast("somthing_wrng_try_again".tr);
               return handler.next(error);
             }
+
+            // The admin switched this partner's app login off: show the
+            // "admin deactivated your account" dialog and sign out (the dialog
+            // performs the logout when the partner taps OK). Handled before the
+            // generic 401 branch on purpose — deactivation is a 403.
+            //
+            // The login screen is excluded: there is no session to clear and the
+            // login controller renders the message under the input fields.
+            try {
+              final respData = error.response?.data;
+              if (respData is Map &&
+                  respData["code"] == "ACCOUNT_DEACTIVATED") {
+                final msg = respData["error"] ?? respData["message"];
+                log(
+                  '[API] ACCOUNT_DEACTIVATED detected; message: ${msg?.toString()}',
+                );
+
+                if (!_isPublicAuthEndpoint(error.requestOptions.path)) {
+                  AccountDeactivationService.showDeactivatedDialog(
+                    message: msg?.toString(),
+                  );
+                }
+
+                return handler.next(error);
+              }
+            } catch (_) {}
+
             if (error.response?.statusCode == 401) {
               final requestPath = error.requestOptions.path;
 

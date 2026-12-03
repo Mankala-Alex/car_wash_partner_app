@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:car_wash_partner/app/helpers/flutter_toast.dart';
 import 'package:car_wash_partner/app/helpers/shared_preferences.dart';
 import 'package:car_wash_partner/app/models/profile/all_services_model.dart';
 import 'package:car_wash_partner/app/repositories/profile/profile_repostory.dart';
@@ -10,14 +11,14 @@ class AddServiceController extends GetxController {
   final bool isEdit;
   final AllServicesModel? service;
 
-  AddServiceController({
-    required this.isEdit,
-    this.service,
-  });
+  AddServiceController({required this.isEdit, this.service});
 
   final nameCtrl = TextEditingController();
   final descCtrl = TextEditingController();
   final priceCtrl = TextEditingController();
+
+  /// Catalog service chosen in the dropdown (add mode only).
+  String? selectedServiceId;
 
   var isLoading = false.obs;
   late String partnerId;
@@ -36,45 +37,59 @@ class AddServiceController extends GetxController {
   }
 
   Future<void> loadPartnerId() async {
-    partnerId = await SharedPrefsHelper.getString("partnerId") ?? "";
+    partnerId = await SharedPrefsHelper.getString("partnerId");
   }
 
   Future<void> submitService() async {
     if (partnerId.isEmpty) {
-      Get.snackbar("Error", "Partner not found. Please re-login.");
+      errorToast("failed_to_add_service".tr);
       return;
     }
 
-    if (nameCtrl.text.trim().isEmpty || priceCtrl.text.trim().isEmpty) {
-      Get.snackbar("Error", "Service name & price are required");
+    // Editing only touches the partner's price — the name and description are
+    // owned by the admin catalog, not by the partner.
+    final price = double.tryParse(priceCtrl.text.trim());
+    if (price == null || price <= 0) {
+      errorToast("price_must_be_positive".tr);
       return;
     }
 
-    final body = {
-      "service_name": nameCtrl.text.trim(),
-      "description": descCtrl.text.trim(),
-      "price": double.parse(priceCtrl.text.trim()),
-    };
+    if (!isEdit && (selectedServiceId == null || selectedServiceId!.isEmpty)) {
+      errorToast("please_select_a_service".tr);
+      return;
+    }
+
+    final Map<String, dynamic> body = isEdit
+        ? {"price": price}
+        : {"service_id": selectedServiceId, "price": price};
 
     try {
       isLoading.value = true;
 
       if (isEdit) {
-        await repository.editService(
-          partnerId,
-          service!.id,
-          body,
-        );
+        await repository.editService(partnerId, service!.id, body);
       } else {
         await repository.addPartnerService(partnerId, body);
       }
 
       Get.back(result: true);
-    } catch (_) {
-      Get.snackbar("Error", isEdit ? "Update failed" : "Add failed");
+    } catch (e) {
+      errorToast(_errorMessage(e));
     } finally {
       isLoading.value = false;
     }
+  }
+
+  String _errorMessage(dynamic error) {
+    try {
+      final data = error?.response?.data;
+      if (data is Map && data['error'] != null) {
+        return data['error'].toString();
+      }
+    } catch (_) {
+      // fall through
+    }
+    return isEdit ? "failed_to_add_service".tr : "failed_to_add_service".tr;
   }
 
   @override

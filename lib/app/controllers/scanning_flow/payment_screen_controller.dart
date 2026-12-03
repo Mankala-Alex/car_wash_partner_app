@@ -66,6 +66,11 @@ class PaymentScreenController extends GetxController {
       final resp = await repository.postRedeemCoupon({
         "coupon_code": couponCode,
         "partner_id": partnerId,
+        // Catalog service id (`services.id`) when the offering is linked to the
+        // admin catalog — that is what the coupon's partner eligible services
+        // are compared against. Older rows fall back to the name.
+        if ((service.serviceId ?? '').isNotEmpty)
+          "service_id": service.serviceId,
         "service_name": service.serviceName,
         "original_amount": originalAmount.toStringAsFixed(2),
         "final_amount": finalAmount.toStringAsFixed(2),
@@ -99,7 +104,8 @@ class PaymentScreenController extends GetxController {
           "coupon_code": couponCode,
           "booking_code": bookingCode,
           "customer_name": history?["customer_name"] ?? customerName,
-          "vehicle_info": history?["vehicle_info"] ??
+          "vehicle_info":
+              history?["vehicle_info"] ??
               history?["vehicle_number"] ??
               vehicleName,
           "vehicle_number": vehicleNumber,

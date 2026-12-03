@@ -1,5 +1,5 @@
 import 'package:car_wash_partner/app/controllers/auth/signup_controller.dart';
-import 'package:car_wash_partner/app/custome_widgets/loader.dart';
+import 'package:car_wash_partner/app/custome_widgets/washgate_loader.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,10 +18,7 @@ class SignupView extends GetView<SignupController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black,
-          ),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
             Get.back();
           },
@@ -39,10 +36,7 @@ class SignupView extends GetView<SignupController> {
         child: SingleChildScrollView(
           //keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -97,11 +91,7 @@ class SignupView extends GetView<SignupController> {
               // =========================
               // COMPANY DETAILS
               // =========================
-
-              _sectionTitle(
-                context,
-                "company_details".tr,
-              ),
+              _sectionTitle(context, "company_details".tr),
 
               const SizedBox(height: 15),
 
@@ -121,25 +111,12 @@ class SignupView extends GetView<SignupController> {
                 controller: controller.ownerNameController,
               ),
 
-              const SizedBox(height: 18),
-
-              _field(
-                label: "cr_number".tr,
-                hint: "enter_cr_number".tr,
-                icon: Icons.badge_outlined,
-                controller: controller.crNumberController,
-              ),
-
               const SizedBox(height: 30),
 
               // =========================
               // CONTACT DETAILS
               // =========================
-
-              _sectionTitle(
-                context,
-                "contact_details".tr,
-              ),
+              _sectionTitle(context, "contact_details".tr),
 
               const SizedBox(height: 15),
 
@@ -151,26 +128,12 @@ class SignupView extends GetView<SignupController> {
                 keyboardType: TextInputType.phone,
               ),
 
-              const SizedBox(height: 18),
-
-              _field(
-                label: "email".tr,
-                hint: "enter_email_address".tr,
-                icon: Icons.email_outlined,
-                controller: controller.emailController,
-                keyboardType: TextInputType.emailAddress,
-              ),
-
               const SizedBox(height: 30),
 
               // =========================
               // LOGIN DETAILS
               // =========================
-
-              _sectionTitle(
-                context,
-                "login_details".tr,
-              ),
+              _sectionTitle(context, "login_details".tr),
 
               const SizedBox(height: 15),
 
@@ -198,9 +161,7 @@ class SignupView extends GetView<SignupController> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.black12,
-                    ),
+                    border: Border.all(color: Colors.black12),
                   ),
                   child: TextField(
                     controller: controller.passwordController,
@@ -222,9 +183,7 @@ class SignupView extends GetView<SignupController> {
                         },
                       ),
                       hintText: "enter_password".tr,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
                 ),
@@ -247,9 +206,7 @@ class SignupView extends GetView<SignupController> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.black12,
-                    ),
+                    border: Border.all(color: Colors.black12),
                   ),
                   child: TextField(
                     controller: controller.confirmPasswordController,
@@ -271,9 +228,7 @@ class SignupView extends GetView<SignupController> {
                         },
                       ),
                       hintText: "confirm_password_hint".tr,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
                 ),
@@ -282,70 +237,9 @@ class SignupView extends GetView<SignupController> {
               const SizedBox(height: 30),
 
               // =========================
-              // ADDRESS DETAILS
-              // =========================
-
-              _sectionTitle(
-                context,
-                "address_details".tr,
-              ),
-
-              const SizedBox(height: 15),
-
-              _field(
-                label: "street_name".tr,
-                hint: "enter_street_name".tr,
-                icon: Icons.location_on_outlined,
-                controller: controller.streetNameController,
-              ),
-
-              const SizedBox(height: 18),
-
-              _field(
-                label: "district".tr,
-                hint: "enter_district".tr,
-                icon: Icons.location_city_outlined,
-                controller: controller.districtController,
-              ),
-
-              const SizedBox(height: 18),
-
-              _field(
-                label: "city".tr,
-                hint: "enter_city".tr,
-                icon: Icons.location_city,
-                controller: controller.cityController,
-              ),
-
-              const SizedBox(height: 18),
-
-              _field(
-                label: "country".tr,
-                hint: "enter_country".tr,
-                icon: Icons.public,
-                controller: controller.countryController,
-              ),
-
-              const SizedBox(height: 18),
-
-              _field(
-                label: "zip_code".tr,
-                hint: "enter_zip_code".tr,
-                icon: Icons.markunread_mailbox_outlined,
-                controller: controller.zipController,
-                keyboardType: TextInputType.number,
-              ),
-
-              const SizedBox(height: 30),
-
-              // =========================
               // LOCATION
               // =========================
-
-              _sectionTitle(
-                context,
-                "location".tr,
-              ),
+              _sectionTitle(context, "location".tr),
 
               const SizedBox(height: 15),
 
@@ -356,12 +250,10 @@ class SignupView extends GetView<SignupController> {
                   child: ElevatedButton.icon(
                     onPressed: controller.isLoading.value
                         ? null
-                        : () async {
-                            await controller.getCurrentLocation();
-                          },
-                    icon: const Icon(Icons.my_location),
+                        : controller.pickLocationOnMap,
+                    icon: const Icon(Icons.add_location_alt_outlined),
                     label: Text(
-                      "use_current_location".tr,
+                      "add_location".tr,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -380,65 +272,70 @@ class SignupView extends GetView<SignupController> {
 
               const SizedBox(height: 15),
 
-              Obx(
-                () {
-                  if (!controller.isLocationSelected.value) {
-                    return const SizedBox.shrink();
-                  }
+              Obx(() {
+                if (!controller.isLocationSelected.value) {
+                  return const SizedBox.shrink();
+                }
 
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.black12,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on,
-                              color: Colors.green,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "current_location_selected".tr,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.black12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on, color: Colors.green),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              "selected_location".tr,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
+                          ),
+                          TextButton(
+                            onPressed: controller.isLoading.value
+                                ? null
+                                : controller.pickLocationOnMap,
+                            child: Text("change".tr),
+                          ),
+                        ],
+                      ),
+                      if (controller.selectedAddress.value.isNotEmpty) ...[
+                        const SizedBox(height: 2),
                         Text(
-                          "${"latitude".tr}: ${controller.latitudeController.text}",
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "${"longitude".tr}: ${controller.longitudeController.text}",
-                          style: const TextStyle(fontSize: 14),
+                          controller.selectedAddress.value,
+                          style: const TextStyle(fontSize: 14, height: 1.35),
                         ),
                       ],
-                    ),
-                  );
-                },
-              ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "${"latitude".tr}: ${controller.latitudeController.text}",
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "${"longitude".tr}: ${controller.longitudeController.text}",
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ],
+                  ),
+                );
+              }),
 
               const SizedBox(height: 35),
 
               // =========================
               // REGISTER BUTTON
               // =========================
-
               Obx(
                 () => SizedBox(
                   width: double.infinity,
@@ -446,9 +343,10 @@ class SignupView extends GetView<SignupController> {
                   child: ElevatedButton(
                     onPressed: controller.isLoading.value
                         ? null
-                        : () async {
-                            await controller.registerPartner();
-                          },
+                        : () => showWashGateLoader(
+                              controller.registerPartner,
+                              isLoading: controller.isLoading,
+                            ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondaryLight,
                       disabledBackgroundColor:
@@ -457,16 +355,14 @@ class SignupView extends GetView<SignupController> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: controller.isLoading.value
-                        ? loader()
-                        : Text(
-                            "register".tr,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
+                    child: Text(
+                      "register".tr,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -496,10 +392,7 @@ class SignupView extends GetView<SignupController> {
     );
   }
 
-  Widget _sectionTitle(
-    BuildContext context,
-    String title,
-  ) {
+  Widget _sectionTitle(BuildContext context, String title) {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -521,33 +414,23 @@ class SignupView extends GetView<SignupController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
         ),
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: Colors.black12,
-            ),
+            border: Border.all(color: Colors.black12),
           ),
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
             decoration: InputDecoration(
               border: InputBorder.none,
-              prefixIcon: Icon(
-                icon,
-                color: Colors.black45,
-              ),
+              prefixIcon: Icon(icon, color: Colors.black45),
               hintText: hint,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 14,
-              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
             ),
           ),
         ),

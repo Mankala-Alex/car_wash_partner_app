@@ -144,6 +144,14 @@ class Page3View extends GetView<DashboardController> {
                       },
                     ),
                     _settingsTile(
+                      icon: Icons.engineering,
+                      title: "my_technicians".tr,
+                      subtitle: "manage_your_technicians".tr,
+                      onTap: () {
+                        Get.toNamed(Routes.myTechnicians);
+                      },
+                    ),
+                    _settingsTile(
                       icon: Icons.add,
                       title: "add_services".tr,
                       subtitle: "add_or_remove_services_offered".tr,
@@ -165,15 +173,6 @@ class Page3View extends GetView<DashboardController> {
                       subtitle: "english".tr,
                       onTap: () {
                         Get.toNamed(Routes.langchange);
-                      },
-                    ),
-                    _settingsTile(
-                      icon: Icons.delete_forever,
-                      title: "delete_account".tr,
-                      subtitle: "permanently_delete_account".tr,
-                      isLogout: true,
-                      onTap: () {
-                        Get.toNamed(Routes.deleteAccount);
                       },
                     ),
                     _settingsTile(

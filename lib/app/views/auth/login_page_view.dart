@@ -2,7 +2,7 @@ import 'package:car_wash_partner/app/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_wash_partner/app/controllers/auth/login_controller.dart';
-import 'package:car_wash_partner/app/custome_widgets/loader.dart';
+import 'package:car_wash_partner/app/custome_widgets/washgate_loader.dart';
 import 'package:car_wash_partner/app/theme/app_theme.dart';
 
 class LoginPageView extends GetView<LoginController> {
@@ -219,25 +219,26 @@ class LoginPageView extends GetView<LoginController> {
                   child: ElevatedButton(
                     onPressed: controller.isLoading.value
                         ? null
-                        : controller.loginPartner,
+                        : () => showWashGateLoader(
+                              controller.loginPartner,
+                              isLoading: controller.isLoading,
+                            ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondaryLight,
-                      disabledBackgroundColor: AppColors.secondaryLight
-                          .withValues(alpha: 0.7),
+                      disabledBackgroundColor:
+                          AppColors.secondaryLight.withValues(alpha: 0.7),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: controller.isLoading.value
-                        ? loader()
-                        : Text(
-                            "login".tr,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
+                    child: Text(
+                      "login".tr,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ),

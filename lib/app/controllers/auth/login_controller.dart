@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:car_wash_partner/app/helpers/flutter_toast.dart';
+import 'package:car_wash_partner/app/helpers/loading_time.dart';
 import 'package:car_wash_partner/app/helpers/partner_profile_prefs.dart';
 import 'package:car_wash_partner/app/helpers/shared_preferences.dart';
 import 'package:car_wash_partner/app/helpers/secure_store.dart';
@@ -71,6 +72,7 @@ class LoginController extends GetxController {
     }
 
     isLoading.value = true;
+    final stopwatch = Stopwatch()..start();
     try {
       final response = await _repo.postapipartnerlogin({
         "username": username,
@@ -107,14 +109,25 @@ class LoginController extends GetxController {
 
         await registerFcmToken();
 
+        // Keep the loader on this screen for at least 2 s before navigating.
+        await awaitMinimumLoaderTime(stopwatch);
+
         Get.offAllNamed(Routes.dashboard);
         return;
       }
 
       // API replied but login was not successful -> show the message
-      _showError(_extractError(data));
+      _showError(_errorFor(data));
     } on DioException catch (e) {
-      _showError(_extractError(e.response?.data));
+      final data = e.response?.data;
+
+      // Admin switched this partner's app login off.
+      if (data is Map && data["code"] == "ACCOUNT_DEACTIVATED") {
+        _showError("account_deactivated_contact_admin".tr);
+        return;
+      }
+
+      _showError(_errorFor(data));
     } catch (e) {
       debugPrint('Login failed: $e');
       _showError("somthing_wrng_try_again".tr);
@@ -126,6 +139,19 @@ class LoginController extends GetxController {
   void _showError(String message) {
     loginError.value = message;
     errorToast(message);
+  }
+
+  /// Deactivated / rejected accounts get a localised message; everything else
+  /// falls back to the message returned by the API.
+  String _errorFor(dynamic data) {
+    if (data is Map) {
+      final code = data["code"];
+      if (code == "ACCOUNT_DEACTIVATED") {
+        return "account_deactivated_contact_admin".tr;
+      }
+    }
+
+    return _extractError(data);
   }
 
   /// Reads a human readable message from whatever the API returned
